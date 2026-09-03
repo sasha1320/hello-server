@@ -1,0 +1,12 @@
+replicaCount: 2
+
+image:
+  repository: sasha1320/hello-server
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+containerPort: 8000
