@@ -1,7 +1,11 @@
+.git/
+.gitignore
 __pycache__/
 *.pyc
 .venv/
 venv/
-.git/
-.gitignore
+.pytest_cache/
+tests/
+helmchart/
+Jenkinsfile
 *.md
