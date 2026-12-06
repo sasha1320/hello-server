@@ -1,0 +1,8 @@
+replicaCount: 1
+
+config:
+  APP_ENV: dev
+
+ingress:
+  enabled: true
+  host: hello-dev.local

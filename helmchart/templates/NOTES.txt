@@ -1,18 +1,12 @@
-Your application "{{ include "hello-server.fullname" . }}" has been deployed.
+"{{ include "hello-server.fullname" . }}" is deployed ({{ .Values.replicaCount }} replica(s), image {{ .Values.image.repository }}:{{ .Values.image.tag }}).
 
-  Release:   {{ .Release.Name }}
-  Replicas:  {{ .Values.replicaCount }}
-  Image:     {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Check the pods:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
 
-Check that the pods are running:
+Open locally:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "hello-server.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/health
+{{- if .Values.ingress.enabled }}
 
-  kubectl get pods -l app={{ include "hello-server.fullname" . }}
-
-Access the application locally:
-
-  kubectl port-forward service/{{ include "hello-server.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
-
-Then open in your browser:
-
-  http://localhost:{{ .Values.service.port }}/
-  http://localhost:{{ .Values.service.port }}/health
+Through the Ingress: http://{{ .Values.ingress.host }}/
+{{- end }}
