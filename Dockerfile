@@ -20,7 +20,7 @@ ENV APP_VERSION=${APP_VERSION} \
 
 # Do not run as root
 RUN useradd --create-home --uid 10001 appuser
-USER appuser
+USER 10001
 
 EXPOSE 5001
 
