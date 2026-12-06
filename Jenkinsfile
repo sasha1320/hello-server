@@ -74,7 +74,7 @@ podTemplate(
 
     stage('Render Helm chart') {
       // The GitOps repo is public, so cloning needs no password
-      sh "git clone https://${gitopsRepo} gitops"
+      sh "git clone --branch main https://${gitopsRepo} gitops"
       container('helm') {
         sh """
           mkdir -p gitops/systems/${department}/${envName}
