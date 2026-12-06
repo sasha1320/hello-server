@@ -1,12 +1,34 @@
-replicaCount: 2
+# Default values. Environment files (values-dev/qa/prd.yaml) override only what differs.
+
+replicaCount: 1
 
 image:
-  repository: sasha1320/hello-server
+  repository: per13/hello-server
+  # Jenkins sets the real tag: --set image.tag=<BUILD_NUMBER>
   tag: "latest"
   pullPolicy: IfNotPresent
 
+# The port the app listens on. Passed to the container as PORT through the ConfigMap,
+# and used by the probes and the Service targetPort, so everything stays in sync.
+containerPort: 5001
+
 service:
   type: ClusterIP
-  port: 8000
+  port: 80
 
-containerPort: 8000
+ingress:
+  enabled: false
+  className: nginx
+  host: hello.local
+
+# Extra settings for the app, added to the ConfigMap as environment variables
+config:
+  APP_ENV: default
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

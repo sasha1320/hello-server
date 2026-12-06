@@ -1,0 +1,8 @@
+replicaCount: 2
+
+config:
+  APP_ENV: qa
+
+ingress:
+  enabled: true
+  host: hello-qa.local

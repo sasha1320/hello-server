@@ -8,21 +8,38 @@ spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "hello-server.labels" . | nindent 6 }}
+      {{- include "hello-server.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "hello-server.labels" . | nindent 8 }}
+        {{- include "hello-server.selectorLabels" . | nindent 8 }}
+      annotations:
+        # restart the pods when the ConfigMap changes
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
+      securityContext:
+        runAsNonRoot: true
       containers:
-        - name: hello-server
+        - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "hello-server.fullname" . }}-config
           ports:
-            - containerPort: {{ .Values.containerPort }}
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
-              port: {{ .Values.containerPort }}
-            initialDelaySeconds: 5
+              port: http
+            initialDelaySeconds: 10
             periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
