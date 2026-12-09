@@ -263,7 +263,7 @@ gitGraph
 | Helm chart: ConfigMap, Ingress, values per environment | ✅ |
 | Jenkins pipeline: lint ∥ security, tests, Kaniko, GitOps update | ✅ |
 | GitOps repo + ApplicationSet (files generator), dev / qa / prd | ✅ |
-| Terraform for the builder EC2 | ✅ code, ⏳ `apply` waits for AWS account verification |
+| Terraform for the builder EC2 | ✅ |
 | Azure DevOps pipeline (bonus) | ❌ not done |
 | Jenkins shared library (optional) | ❌ not done |
 | Extra apps through Argo CD (bonus) | ❌ not done |
