@@ -20,6 +20,24 @@ ingress:
   enabled: false
   className: nginx
   host: hello.local
+  path: /
+  pathType: Prefix
+
+# Pod security: never run as root. The UID must be a number (10001 = appuser in the Dockerfile),
+# otherwise Kubernetes cannot verify runAsNonRoot
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+
+# Health checks: both probes call the same endpoint
+probes:
+  path: /health
+  readiness:            # send traffic only when the app is ready
+    initialDelaySeconds: 3
+    periodSeconds: 5
+  liveness:             # restart the container if it stops answering
+    initialDelaySeconds: 10
+    periodSeconds: 10
 
 # Extra settings for the app, added to the ConfigMap as environment variables
 config:

@@ -18,8 +18,7 @@ spec:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 10001
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -32,15 +31,13 @@ spec:
               containerPort: {{ .Values.containerPort }}
           readinessProbe:
             httpGet:
-              path: /health
+              path: {{ .Values.probes.path }}
               port: http
-            initialDelaySeconds: 3
-            periodSeconds: 5
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
           livenessProbe:
             httpGet:
-              path: /health
+              path: {{ .Values.probes.path }}
               port: http
-            initialDelaySeconds: 10
-            periodSeconds: 10
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
