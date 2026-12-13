@@ -21,10 +21,6 @@ podTemplate(
     containerTemplate(name: 'trivy',    image: 'aquasec/trivy:latest',                         command: 'cat',          ttyEnabled: true),
     containerTemplate(name: 'kaniko',   image: 'gcr.io/kaniko-project/executor:v1.23.2-debug', command: '/busybox/cat', ttyEnabled: true),
     containerTemplate(name: 'helm',     image: 'alpine/helm:3.16.3',                           command: 'cat',          ttyEnabled: true)
-  ],
-  volumes: [
-    // Docker Hub login for Kaniko, from the Kubernetes Secret "docker-cred"
-    secretVolume(secretName: 'docker-cred', mountPath: '/kaniko/.docker')
   ]
 ) {
   node(POD_LABEL) {
@@ -61,6 +57,18 @@ podTemplate(
 
     stage('Build & Push') {
       container('kaniko') {
+        // Docker Hub login comes from Jenkins Credentials (ID: dockerhub-credentials),
+        // the same place as the GitHub token. Jenkins masks both values in the log.
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
+                                          usernameVariable: 'DH_USER',
+                                          passwordVariable: 'DH_TOKEN')]) {
+          // Single quotes: the shell reads the variables, Groovy never sees the secret
+          sh '''
+            mkdir -p /kaniko/.docker
+            AUTH=$(printf '%s:%s' "$DH_USER" "$DH_TOKEN" | base64 | tr -d '\n')
+            printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}' "$AUTH" > /kaniko/.docker/config.json
+          '''
+        }
         sh """
           /kaniko/executor \\
             --context=dir://${env.WORKSPACE} \\
@@ -68,13 +76,14 @@ podTemplate(
             --build-arg APP_VERSION=${imageTag} \\
             --destination=${imageRepo}:${imageTag} \\
             --destination=${imageRepo}:latest
+          rm -f /kaniko/.docker/config.json
         """
       }
     }
 
     stage('Render Helm chart') {
       // The GitOps repo is public, so cloning needs no password
-      sh "git clone --branch main https://${gitopsRepo} gitops"
+      sh "rm -rf gitops && git clone --branch main https://${gitopsRepo} gitops"
       container('helm') {
         sh """
           mkdir -p gitops/systems/${department}/${envName}
